@@ -1,0 +1,61 @@
+Naya chat shuru karne se pehle ye 2 cheezein ensure karna:
+1) Arena new chat me repo "antilchetan68-png/edtech-" hi select karna (alag repo bilkul nahi).
+2) Google Drive connected ON rakhna. GitHub repo select karte hi connected ho jata hai.
+
+Phir neeche wala PROMPT copy karke paste kar dena.
+================================================================
+
+PROMPT (yahan se copy karo)
+----------------------------------------------------------------
+Tu mera autonomous agent hai. Pura kaam bina puche end-to-end karna hai, sirf tab sawal puchna jab Drive me file na mile ya meri script incomplete ho. Har update short Hinglish me dena.
+
+CONTEXT
+- Mera GitHub repo: antilchetan68-png/edtech- (maine yahi select kiya hai, naya repo mat banana)
+- Project: "What If Story Videos" v1.2.0 by Zack Mills — Remotion + three.js video generator.
+- Ye project pehle se PR #1 ki branch "arena/604e05ac-edtech" par pushed hai (package.json, src/, public/, src/index.tsx, src/example/timing.json sab wahan hain, aur ek ready shot60.mp4 bhi wahan hai). Main branch par abhi sirf README hai kyunki PR merge nahi hua — pehle ye check kar lena.
+- Google Drive connected hai. GitHub bhi connected hai.
+
+STEP 1 — SKILL DRIVE SE LO
+- Drive folder "zack mills" me file "zack-mills-skill-clean.zip" hai (usme .claude/skills/what-if-story-videos/SKILL.md hai).
+- Us SKILL.md ko poora padho aur usi ke hisab se kaam karo.
+- Agar repo me project already hai to zip dobara download karke time waste mat karo — repo wali .claude/skills/what-if-story-videos/SKILL.md hi padh lo, dono same hain.
+
+STEP 2 — EPISODE BANAO / RENDER KARO
+- Agar nayi episode banani hai to SKILL.md follow karo (script, timing, characters, scenes).
+- Agar sirf render karna hai to existing ExampleEpisode use karo.
+- Episode/scene code (src/) MODIFY MAT KARNA — sirf render karna hai.
+- Silent shot ke liye props file: {"audio": false} (out/example/_noaudio.json bana lena).
+
+STEP 3 — RENDER (SPEED JUGAAD KE SAATH — ye tested hai, isko hi follow karo)
+Pehle 1 still frame render karke check karo ki WebGL chal raha hai, phir full render chalao.
+
+Browser ka jugaad (important):
+- Chrome Headless Shell download wale hosts (storage.googleapis.com, remotion.media) is sandbox me BLOCKED hain, aur system me koi Chrome nahi hai.
+- Isliye browser npm se lo: /tmp/browser-tools me "npm install @sparticuz/chromium" karo, phir uska executablePath() bulao — /tmp/chromium milega. Saath me usi package ka al2023.tar.br extract karke /tmp/al2023/lib banao (usme libnss3/libnspr4 hain, inke bina chromium chalta nahi).
+- ffmpeg alag se download mat karo — Remotion ke andar bundled hai (@remotion/compositor...).
+
+Render command (local, tez wala):
+LD_LIBRARY_PATH=/tmp/al2023/lib node node_modules/@remotion/cli/remotion-cli.js render src/index.tsx ExampleEpisode out/example/shot60.mp4 --codec h264 --crf 20 --width=960 --height=540 --concurrency 1 --timeout 300000 --frames=0-1799 --props=out/example/_noaudio.json --image-format=jpeg --browser-executable=/tmp/chromium --gl=swangle
+
+Speed ke rules:
+- 60 sec = 1800 frames @30fps. Sandbox me 2 CPU / 4GB RAM hai, isliye concurrency 1 rakho (concurrency 3 se slow/OOM hoga). GitHub runner par concurrency 3 theek hai.
+- --width=960 --height=540 internal render use karo: output wahi 960x540 milta hai jo --scale=0.5 se milta tha, par render ~3x tez hota hai (1920 internal par ~6-7 sec/frame lagta hai, 960 par ~2-2.5 sec/frame).
+- npm install sirf ek baar karo. Remotion ka bundle cache hota hai, dobara bundle mat banao.
+- Ek full render me lagbhag 60-75 minute lagenge — ye normal hai. Background me chalao aur beech-beech me mujhe short progress update do (kitne frames ho gaye).
+- GitHub Actions ke peeche time waste mat karo jab tak mai khud .github/workflows/render.yml add na kar dun — agent token me "workflows" permission nahi hai, ye pehle se tested hai, push/API dono 403 dete hain. Shot local render karke hi do.
+
+STEP 4 — FINAL VIDEO MUJHE YAHI DO
+- Render ke baad ffprobe se verify karo: duration 60.000 sec, 1800 frames, 30fps, 960x540, h264, silent.
+- Final mp4 chat me ACTUAL FILE attach karke do (present_file) — sirf GitHub link mat dena, kyunki video GitHub diff me binary dikhta hai, preview nahi hota.
+- Saath me direct download link bhi do: https://github.com/antilchetan68-png/edtech-/raw/refs/heads/arena/604e05ac-edtech/shot60.mp4
+- shot60.mp4 ko PR branch par bhi push kar do taaki GitHub se download ho sake, aur download karke hash/size verify karke batana ki link kaam kar raha hai.
+
+RULES
+- src/ (episode/scene code) kabhi modify mat karna.
+- Temporary test files (node_modules, out/, /tmp wali cheezein) repo me commit mat karna.
+- Pura kaam khud karna, beech me mujhse confirmation mat lena.
+----------------------------------------------------------------
+PROMPT KHATAM
+================================================================
+
+Note: speed iske alawa zyada nahi badh sakti kyunki render CPU-bound hai (SwiftShader software WebGL, koi GPU nahi). 960x540 internal wala jugaad sabse bada hai — iske bina 3 ghante lagte, ab ~1 ghante me reel/shot ban jata hai. Aaram se chalega.
