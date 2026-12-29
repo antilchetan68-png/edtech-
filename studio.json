@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "what-if-story-videos",
+  "name": "What If Story Videos",
+  "version": "1.2",
+  "description": "Long animated story videos told to the viewer (\"What if your crush...?\"): 3D rooms, paper-doll characters, a cut on every sentence.",
+  "orientation": "horizontal",
+  "resolution": "1920x1080",
+  "length": "about 8 min",
+  "preview": "studio/preview.mp4",
+  "platforms": ["win32", "darwin", "linux"],
+  "gpu": "strongly-recommended",
+  "python": "shared",
+  "setup": {
+    "check": "node run.mjs check",
+    "install": "node run.mjs setup",
+    "steps": "node run.mjs setup --steps",
+    "speed": "node run.mjs speed",
+    "example": "node run.mjs example",
+    "shared": {
+      "npm": true,
+      "python": ["requirements.txt"]
+    }
+  },
+  "stages": ["pitch", "script", "voice", "make"],
+  "pitchCount": 10,
+  "voice": ["standin", "recording", "recording-raw", "tts-file"],
+  "slug": "^(?!example$|engine$|sheets$|cast$)[a-z][a-z0-9]*$",
+  "files": {
+    "script": "episodes/{slug}/READ_THIS.txt",
+    "voice": {
+      "recording": "episodes/{slug}/voice/voice{ext}",
+      "recording-raw": "episodes/{slug}/voice/voice_raw{ext}",
+      "tts-file": "episodes/{slug}/voice/voice{ext}"
+    },
+    "voiceFormats": [".mp3", ".wav", ".m4a", ".flac"]
+  },
+  "update": {
+    "keep": [],
+    "merge": ["src/index.tsx", "src/cast.ts", "src/engine/room.ts", "src/engine/house.ts", "src/engine/paper.ts", "PREMISES.md", ".claude/skills/what-if-story-videos/SKILL.md"]
+  },
+  "output": "out/{slug}/{slug}.mp4",
+  "status": "node run.mjs status {slug}",
+  "lessons": "LESSONS.md",
+  "brief": "The episode's name is the slug the studio gives you: use it as it is, and start it with node run.mjs new {slug} if src/{slug}/ is not there yet. Write exactly ten title pitches to the pitches file and stop; write nothing else before the pick. The script the member edits and reads aloud is episodes/{slug}/READ_THIS.txt (only the spoken words, one paragraph per beat): after ::wait script, read that file again, treat it as final and run node run.mjs lines {slug}. Voice: when the member chose the stand-in, run node run.mjs standin {slug} (its first use downloads 338 MB: say so in a ::step line before you run it). Otherwise the studio has saved the recording as episodes/{slug}/voice/voice.* (a clean read or a text-to-speech file) or voice_raw.* (a read with retakes): run node run.mjs voice {slug}. If that prints MISSING LINES or THE RECORDING DOES NOT MATCH THE SCRIPT, stop with ::blocked and name the sentences. Then plan the lines, run node run.mjs viewcheck {slug} until it says nothing to fix, look at the sheets of node run.mjs stills {slug} kinds, For the final render do not run node run.mjs make yourself: hand it to the studio with the ::render marker, as the STUDIO RULES say. A whole episode takes about 25 minutes on a graphics card. For a fix, change only what was asked and hand the render over again (for a change to the sound alone: ::render make {slug} --sound-only)."
+}
